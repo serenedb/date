@@ -354,6 +354,7 @@ private:
 
 public:
     ~file_streambuf()
+    override
     {
         if (file_)
         {
