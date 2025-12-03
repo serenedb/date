@@ -1913,7 +1913,7 @@ detail::zonelet::zonelet(const zonelet& i)
 
 time_zone::time_zone(const std::string& s, detail::undocumented)
     : name_(s)
-    , adjusted_(new std::once_flag{})
+    , adjusted_(new absl::once_flag{})
 {
 }
 
@@ -2307,7 +2307,7 @@ time_zone::init_impl()
 void
 time_zone::init() const
 {
-    std::call_once(*adjusted_, [this]() {const_cast<time_zone*>(this)->init_impl();});
+    absl::call_once(*adjusted_, [this]() {const_cast<time_zone*>(this)->init_impl();});
 }
 
 sys_info
@@ -2499,7 +2499,7 @@ leap_second::leap_second(const sys_seconds& s, detail::undocumented)
 #else  // !USE_OS_TZDB
 
 time_zone::time_zone(const std::string& s, detail::undocumented)
-    : adjusted_(new std::once_flag{})
+    : adjusted_(new absl::once_flag{})
 {
     try
     {
@@ -2785,7 +2785,7 @@ time_zone::get_info_impl(sys_seconds tp, int tz_int) const
         throw std::runtime_error("The year " + std::to_string(static_cast<int>(y)) +
             " is out of range:[" + std::to_string(static_cast<int>(min_year)) + ", "
                                  + std::to_string(static_cast<int>(max_year)) + "]");
-    std::call_once(*adjusted_,
+    absl::call_once(*adjusted_,
                    [this]()
                    {
                        const_cast<time_zone*>(this)->adjust_infos(get_tzdb().rules);
@@ -2844,7 +2844,7 @@ operator<<(std::ostream& os, const time_zone& z)
     detail::save_ostream<char> _(os);
     os.fill(' ');
     os.flags(std::ios::dec | std::ios::left);
-    std::call_once(*z.adjusted_,
+    absl::call_once(*z.adjusted_,
                    [&z]()
                    {
                        const_cast<time_zone&>(z).adjust_infos(get_tzdb().rules);
