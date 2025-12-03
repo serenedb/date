@@ -102,6 +102,8 @@ static_assert(HAS_REMOTE_API == 0 ? AUTO_DOWNLOAD == 0 : true,
 #include "tz_private.h"
 #endif
 
+#include <absl/base/call_once.h>
+
 #include <algorithm>
 #include <atomic>
 #include <cassert>
@@ -792,7 +794,7 @@ private:
 #else  // !USE_OS_TZDB
     std::vector<detail::zonelet>         zonelets_;
 #endif  // !USE_OS_TZDB
-    std::unique_ptr<std::once_flag>      adjusted_;
+    std::unique_ptr<absl::once_flag>      adjusted_;
 
 public:
 #if !defined(_MSC_VER) || (_MSC_VER >= 1900)
